@@ -5,6 +5,8 @@
     <attr name="shelfBackground" format="reference"/>
     <attr name="cardDefaultBackground" format="reference"/>
     <attr name="cardSelectedBackground" format="reference"/>
+    <attr name="cardSelectedTextColor" format="reference"/>
+    <attr name="cardFocusOutline" format="reference"/> <!-- 3DY-Tube: if set, YouTube-like cards (outline on focus, no info background) --> <!-- 3DY-Tube: optional, falls back to card_selected_text_grey -->
     <attr name="cardProgressStyle" format="reference"/>
     <attr name="appLogo" format="reference"/>
 
@@ -248,4 +250,62 @@
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
     </style>
     <!--  End Color scheme: Dark Blue (OLED)  -->
+
+    <!--  Color scheme: 3DY (YouTube-like dark) — tokens in colors.xml / dimens.xml (tdy_*)  -->
+    <style name="App.Theme.Tdy.Player" parent="App.Theme.Leanback.Player">
+        <item name="android:windowBackground">@color/tdy_background</item>
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="playbackProgressPrimaryColor">@color/tdy_player_progress</item>
+        <item name="playbackProgressSecondaryColor">@color/tdy_player_buffered</item>
+        <item name="playbackControlsIconHighlightColor">@color/tdy_text_primary</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Tdy</item>
+        <item name="shelfBackground">@color/tdy_background</item>
+        <item name="cardDefaultBackground">@color/tdy_background</item>
+        <item name="cardSelectedBackground">@color/tdy_background</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tdy_accent</item>
+        <item name="cardSelectedTextColor">@color/tdy_text_primary</item>
+        <item name="cardFocusOutline">@drawable/tdy_card_focus_outline</item>
+    </style>
+    <style name="App.Theme.Tdy.Browse" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowBackground">@color/tdy_background</item>
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="brandColor">@color/tdy_background</item>
+        <item name="brandAccentColor">@color/tdy_surface_raised</item> <!-- search orb: grey like YouTube -->
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Tdy</item>
+        <item name="shelfBackground">@color/tdy_background</item>
+        <item name="cardDefaultBackground">@color/tdy_background</item>
+        <item name="cardSelectedBackground">@color/tdy_background</item>
+        <item name="appLogo">@mipmap/app_logo</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tdy_accent</item>
+        <item name="cardSelectedTextColor">@color/tdy_text_primary</item>
+        <item name="cardFocusOutline">@drawable/tdy_card_focus_outline</item>
+        <item name="rowHeaderStyle">@style/Tdy.RowHeader</item>
+    </style>
+    <style name="App.Theme.Tdy.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="android:colorPrimary" tools:targetApi="21">@color/tdy_surface</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/tdy_accent</item>
+        <item name="defaultBrandColor">@color/tdy_surface</item>
+    </style>
+    <style name="App.Theme.Tdy.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
+        <item name="android:windowBackground">@color/tdy_background</item>
+        <item name="shelfBackground">@color/tdy_background</item>
+    </style>
+    <style name="ProgressBarHorizontal.Tdy" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/tdy_progress_bar</item>
+    </style>
+    <style name="Tdy.PlayerTime" parent="">
+        <item name="android:textColor">@color/tdy_player_meta</item>
+        <item name="android:textSize">@dimen/tdy_player_time_size</item>
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="android:shadowColor">@color/tdy_scrim</item>
+        <item name="android:shadowRadius">4</item>
+    </style>
+    <style name="Tdy.RowHeader" parent="Widget.Leanback.Row.Header">
+        <item name="android:textColor">@color/tdy_text_primary</item>
+        <item name="android:textSize">@dimen/tdy_section_title_size</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/roboto</item>
+    </style>
+    <!--  End Color scheme: 3DY  -->
 </resources>

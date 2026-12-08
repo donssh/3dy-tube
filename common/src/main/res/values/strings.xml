@@ -636,6 +636,7 @@
     <string name="color_scheme_blue">Blue</string>
     <string name="color_scheme_dark_blue">Dark Blue</string>
     <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
+    <string name="color_scheme_tdy" translatable="false">3DY (Dark)</string>
     <string name="player_speed_per_channel">Per each channel</string>
     <string name="disable_popular_searches">Disable popular search queries</string>
     <string name="multi_profiles">Use separate settings per each account</string>
@@ -763,4 +764,12 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+    <string name="tdy_quality_auto" translatable="false">Auto</string>
+    <string name="tdy_header_library">Library</string>
+    <string name="tdy_player_description">Description</string>
+    <string name="tdy_player_subscribe">Subscribe</string>
+    <string name="tdy_channel_search">Search this channel</string>
+    <string name="tdy_comment_likes">%s likes</string>
+    <string name="tdy_player_subscribed">Subscribed</string>
+    <string name="tdy_header_live">Live</string>
 </resources>

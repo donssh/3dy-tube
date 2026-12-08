@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQualityHelper;
+
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
@@ -301,10 +303,18 @@ public class AppDialogUtil {
         //                setFormat(noVideo, playerData, onFormatSelected),
         //        isPresetSelection && Helpers.equals(noVideo, selectedFormat)));
 
+        boolean isAuto = AutoQualityHelper.isAuto(selectedFormat);
+
         result.add(0, UiOptionItem.from(
                 context.getString(R.string.option_disabled),
-                optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
-                !isPresetSelection));
+                optionItem -> setFormat(playerData.getDeviceMaxVideoFormat(), playerData, onFormatSelected),
+                !isPresetSelection && !isAuto));
+
+        // 3DY-Tube: Auto quality (from the measured bandwidth), first entry
+        result.add(0, UiOptionItem.from(
+                context.getString(R.string.tdy_quality_auto),
+                optionItem -> setFormat(FormatItem.VIDEO_AUTO, playerData, onFormatSelected),
+                isAuto));
 
         return result;
     }

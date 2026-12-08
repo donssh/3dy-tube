@@ -3,6 +3,10 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Outline;
+import android.graphics.Typeface;
+import android.view.ViewOutlineProvider;
+import android.util.TypedValue;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
@@ -43,6 +47,10 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    // 3DY-Tube: YouTube-like card style (enabled when the theme defines cardFocusOutline)
+    private boolean mIsTdyStyle;
+    private int mTdyTitleColor;
+    private int mTdyMetaColor;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -54,8 +62,13 @@ public class VideoCardPresenter extends LongClickPresenter {
                 ContextCompat.getColor(context, R.color.card_default_text);
         mSelectedBackgroundColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
+        int selectedTextColorRes = Helpers.getThemeAttr(context, R.attr.cardSelectedTextColor); // 3DY-Tube: themable
         mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
+                ContextCompat.getColor(context, selectedTextColorRes != 0 ? selectedTextColorRes : R.color.card_selected_text_grey);
+
+        mIsTdyStyle = Helpers.getThemeAttr(context, R.attr.cardFocusOutline) != 0;
+        mTdyTitleColor = ContextCompat.getColor(context, R.color.tdy_text_primary);
+        mTdyMetaColor = ContextCompat.getColor(context, R.color.tdy_text_secondary);
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -88,11 +101,95 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
+        if (mIsTdyStyle) {
+            applyTdyStyle(cardView);
+        }
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
 
+    /** 3DY-Tube: "Channel • views • date" -> "Channel\nviews • date" (split at the first delimiter). */
+    private static CharSequence splitChannelLine(CharSequence secondTitle) {
+        if (secondTitle == null) {
+            return null;
+        }
+        String text = secondTitle.toString();
+        int idx = text.indexOf(Video.TERTIARY_TEXT_DELIM);
+        if (idx <= 0 || idx >= text.length() - 1) {
+            return secondTitle;
+        }
+        String channel = text.substring(0, idx).trim();
+        String rest = text.substring(idx + Video.TERTIARY_TEXT_DELIM.length()).trim();
+        if (channel.isEmpty() || rest.isEmpty()) {
+            return secondTitle;
+        }
+        return channel + "\n" + rest;
+    }
+
+    /** 3DY-Tube: text sizes/weights and info area padding, all from resources (tdy_*). */
+    private void applyTdyStyle(ComplexImageCardView cardView) {
+        Context context = cardView.getContext();
+        cardView.setBadgeStyle(context.getResources().getDimension(R.dimen.tdy_badge_radius),
+                context.getResources().getDimensionPixelSize(R.dimen.tdy_badge_padding_h),
+                context.getResources().getDimensionPixelSize(R.dimen.tdy_badge_padding_v),
+                context.getResources().getDimensionPixelSize(R.dimen.tdy_badge_margin));
+        // Rounded thumbnail: clip the image wrapper itself (the leanback rounded-corner overlay is tied to shadows, disabled here)
+        View imageWrapper = cardView.findViewById(R.id.main_image_wrapper);
+        if (imageWrapper != null && VERSION.SDK_INT >= 21) {
+            final float radius = context.getResources().getDimension(R.dimen.tdy_card_radius);
+            imageWrapper.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                }
+            });
+            imageWrapper.setClipToOutline(true);
+        }
+        View infoField = cardView.findViewById(R.id.info_field);
+        if (infoField != null) {
+            infoField.setPadding(0, context.getResources().getDimensionPixelSize(R.dimen.tdy_card_info_padding_top),
+                    0, context.getResources().getDimensionPixelSize(R.dimen.tdy_card_info_padding_bottom));
+        }
+        TextView titleText = cardView.findViewById(R.id.title_text);
+        if (titleText != null) {
+            // Title takes 1 or 2 lines (no empty reserved line before the channel name)
+            titleText.setMinLines(1);
+            titleText.setMaxLines(2);
+            titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.tdy_card_title_size));
+            titleText.setTypeface(titleText.getTypeface(), Typeface.BOLD);
+        }
+        TextView contentText = cardView.findViewById(R.id.content_text);
+        if (contentText != null) {
+            // Line 1: channel, line 2: views • date
+            contentText.setMinLines(1);
+            contentText.setMaxLines(2);
+            contentText.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.tdy_card_meta_size));
+        }
+    }
+
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
+        if (mIsTdyStyle) {
+            // 3DY-Tube: no info background, outline around the thumbnail on focus, fixed text colors
+            View infoField = view.findViewById(R.id.info_field);
+            if (infoField != null) {
+                infoField.setBackgroundColor(mDefaultBackgroundColor);
+            }
+            View imageWrapper = view.findViewById(R.id.main_image_wrapper);
+            if (imageWrapper != null && VERSION.SDK_INT >= 23) {
+                imageWrapper.setForeground(selected ? ContextCompat.getDrawable(view.getContext(),
+                        Helpers.getThemeAttr(view.getContext(), R.attr.cardFocusOutline)) : null);
+            }
+            TextView titleText = view.findViewById(R.id.title_text);
+            if (titleText != null) {
+                titleText.setTextColor(mTdyTitleColor);
+            }
+            TextView contentText = view.findViewById(R.id.content_text);
+            if (contentText != null) {
+                contentText.setTextColor(mTdyMetaColor);
+            }
+            return;
+        }
+
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
 
@@ -126,7 +223,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        cardView.setContentText(mIsTdyStyle ? splitChannelLine(video.getSecondTitle()) : video.getSecondTitle());
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(
@@ -136,7 +233,8 @@ public class VideoCardPresenter extends LongClickPresenter {
                 video.badge
         );
         cardView.setBadgeColor(video.hasNewContent || video.isLive || video.isUpcoming ?
-                ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
+                ContextCompat.getColor(context, R.color.dark_red) :
+                ContextCompat.getColor(context, mIsTdyStyle ? R.color.tdy_duration_badge_bg : R.color.black));
 
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);
@@ -195,7 +293,12 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
     
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
-        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).getVideoGridScale());
+        // 3DY-Tube: bigger 16:9 cards with the 3DY theme
+        boolean isTdy = Helpers.getThemeAttr(context, R.attr.cardFocusOutline) != 0;
+        return GridFragmentHelper.getCardDimensPx(context,
+                isTdy ? R.dimen.tdy_card_width : R.dimen.card_width,
+                isTdy ? R.dimen.tdy_card_height : R.dimen.card_height,
+                MainUIData.instance(context).getVideoGridScale());
     }
 
     protected boolean isCardTextAutoScrollEnabled(Context context) {

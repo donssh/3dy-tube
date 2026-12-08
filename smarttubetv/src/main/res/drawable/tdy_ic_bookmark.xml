@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DY-Tube rail icon: filled when the section is the current one (activated), outlined otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true" android:drawable="@drawable/tdy_ic_bookmark_fill"/>
+    <item android:drawable="@drawable/tdy_ic_bookmark_outline"/>
+</selector>

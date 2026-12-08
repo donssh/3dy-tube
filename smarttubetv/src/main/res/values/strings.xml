@@ -38,6 +38,7 @@
 
     <!-- The hint text that appears in the search box. -->
     <string name="search_hint">Search for videos</string>
+    <string name="tdy_search_pill">Search</string>
 
     <!-- The description that will show up in the search settings for this source.  -->
     <string name="settings_description">Leanback API Demo Videos</string>

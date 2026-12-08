@@ -27,7 +27,7 @@ public class TagPresenter extends LongClickPresenter {
         sSelectedBackgroundColor =
                 ContextCompat.getColor(parent.getContext(), R.color.card_selected_background_white);
         sSelectedTextColor =
-                ContextCompat.getColor(parent.getContext(), R.color.card_selected_text_grey);
+                ContextCompat.getColor(parent.getContext(), Helpers.getThemeAttr(parent.getContext(), R.attr.cardSelectedTextColor) != 0 ? Helpers.getThemeAttr(parent.getContext(), R.attr.cardSelectedTextColor) : R.color.card_selected_text_grey) /* 3DY-Tube: themable */;
 
         TagCardView cardView = new TagCardView(parent.getContext()) {
             @Override

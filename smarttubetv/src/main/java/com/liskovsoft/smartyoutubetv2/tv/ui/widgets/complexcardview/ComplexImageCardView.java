@@ -79,6 +79,10 @@ public class ComplexImageCardView extends ImageCardView {
         }
     }
 
+    public void setBadgeStyle(float cornerRadius, int paddingH, int paddingV, int margin) {
+        mComplexImageView.setBadgeStyle(cornerRadius, paddingH, paddingV, margin);
+    }
+
     public void setBadgeColor(int color) {
         mComplexImageView.setBadgeColor(color);
     }

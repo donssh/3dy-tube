@@ -763,4 +763,11 @@
         <item quantity="one">%s seconde</item>
         <item quantity="other">%s secondes</item>
     </plurals>
+    <string name="tdy_header_library">Bibliothèque</string>
+    <string name="tdy_player_description">Description</string>
+    <string name="tdy_player_subscribe">S’abonner</string>
+    <string name="tdy_channel_search">Rechercher sur la chaîne</string>
+    <string name="tdy_comment_likes">%s J’aime</string>
+    <string name="tdy_player_subscribed">Abonné</string>
+    <string name="tdy_header_live">En direct</string>
 </resources>

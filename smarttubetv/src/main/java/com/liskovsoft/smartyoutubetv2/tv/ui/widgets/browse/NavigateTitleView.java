@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
+
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
@@ -61,6 +63,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private DateTimeView mGlobalClock;
     private DateTimeView mGlobalDate;
     private SearchOrbView mSearchOrbView;
+    // 3DY-Tube: "Rechercher" pill replacing the search orb (3DY theme only)
+    private View mTdySearchPill;
+    private boolean mIsTdyStyle;
+    private View.OnClickListener mSearchClickedListener;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
     private int mIconWidth;
@@ -128,6 +134,29 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     @Override
+    public void setOnSearchClickedListener(View.OnClickListener listener) {
+        super.setOnSearchClickedListener(listener);
+        mSearchClickedListener = listener;
+    }
+
+    @Override
+    public View getSearchAffordanceView() {
+        if (mIsTdyStyle && mTdySearchPill != null && mTdySearchPill.getVisibility() == View.VISIBLE) {
+            return mTdySearchPill;
+        }
+        return super.getSearchAffordanceView();
+    }
+
+    /** 3DY-Tube: show the pill instead of the search orb. */
+    private void applyTdySearchPill() {
+        if (!mIsTdyStyle || mTdySearchPill == null) {
+            return;
+        }
+        mSearchOrbView.setVisibility(View.GONE);
+        mTdySearchPill.setVisibility(mSearchVisibility == View.INVISIBLE ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    @Override
     public void updateComponentsVisibility(int flags) {
         // Fix for: Fatal Exception: java.lang.IllegalStateException
         // Fragment has not been attached yet.
@@ -172,6 +201,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalDate.setVisibility(mBrandingVisibility);
         }
+
+        applyTdySearchPill();
     }
 
     private void init() {
@@ -193,6 +224,20 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         MainUIData mainUIData = MainUIData.instance(getContext());
 
         mSearchOrbView = findViewById(R.id.title_orb);
+
+        mIsTdyStyle = Helpers.getThemeAttr(getContext(), R.attr.cardFocusOutline) != 0;
+        if (mIsTdyStyle) { // avatar aligned with the rail icon column
+            setPaddingRelative(getResources().getDimensionPixelSize(R.dimen.tdy_title_padding_start),
+                    getPaddingTop(), getPaddingEnd(), getPaddingBottom());
+        }
+        mTdySearchPill = findViewById(R.id.tdy_search_pill);
+        if (mTdySearchPill != null) {
+            mTdySearchPill.setOnClickListener(v -> {
+                if (mSearchClickedListener != null) {
+                    mSearchClickedListener.onClick(v);
+                }
+            });
+        }
 
         mAccountView = findViewById(R.id.account_orb);
         mAccountView.setOnOrbClickedListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
@@ -236,6 +281,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
+
+        applyTdySearchPill();
 
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();

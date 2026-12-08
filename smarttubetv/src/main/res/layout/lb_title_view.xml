@@ -23,9 +23,10 @@
     <include layout="@layout/lb_title_view_logo"/>
 
     <!-- MOD: add additional buttons -->
-    <LinearLayout android:layout_width="wrap_content"
+    <LinearLayout android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
+                  android:layout_marginEnd="@dimen/tdy_search_pill_margin_end"
                   android:layout_gravity="center_vertical|start">
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/title_orb"
@@ -43,11 +44,37 @@
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
             android:nextFocusLeft="@id/title_orb"
-            android:nextFocusRight="@id/language_orb"
+            android:nextFocusRight="@+id/tdy_search_pill"
             app:searchOrbIcon="@drawable/browse_title_account"
             app:searchOrbColor="@color/orb_color"
             app:searchOrbBrightColor="@color/orb_bright_color"
             app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+
+        <!-- 3DY-Tube: "Rechercher" pill (shown only with the 3DY theme, replaces the search orb) -->
+        <TextView
+            android:id="@+id/tdy_search_pill"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="@dimen/tdy_search_pill_height"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            android:layout_gravity="center_vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/tdy_search_pill_padding_h"
+            android:paddingEnd="@dimen/tdy_search_pill_padding_h"
+            android:background="@drawable/tdy_search_pill_bg"
+            android:drawableStart="@drawable/tdy_ic_search"
+            android:drawablePadding="@dimen/tdy_search_pill_icon_padding"
+            android:drawableTint="@color/tdy_search_pill_content"
+            android:textColor="@color/tdy_search_pill_content"
+            android:textSize="@dimen/tdy_search_pill_text_size"
+            android:fontFamily="@font/roboto"
+            android:text="@string/tdy_search_pill"
+            android:singleLine="true"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusLeft="@id/account_orb"
+            android:nextFocusRight="@id/language_orb"
             android:visibility="gone" />
 
         <androidx.leanback.widget.SearchOrbView
@@ -56,7 +83,7 @@
             android:layout_height="wrap_content"
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/account_orb"
+            android:nextFocusLeft="@id/tdy_search_pill"
             android:nextFocusRight="@id/exit_pip"
             app:searchOrbIcon="@drawable/search_bar_language_orb"
             app:searchOrbColor="@color/orb_color"

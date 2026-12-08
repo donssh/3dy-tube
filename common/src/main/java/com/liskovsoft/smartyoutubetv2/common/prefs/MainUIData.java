@@ -100,6 +100,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mCardTitleLinesNum;
     private float mUIScale;
     private float mVideoGridScale;
+    private static final int COLOR_SCHEME_TDY_INDEX = 8; // 3DY-Tube: index of the scheme appended in initColorSchemes()
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
     private int mChannelCategorySorting;
@@ -421,6 +422,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+        // 3DY-Tube: appended (keeps saved indexes of other schemes), used as default
+        mColorSchemes.add(new ColorScheme(
+                R.string.color_scheme_tdy,
+                "App.Theme.Tdy.Player",
+                "App.Theme.Tdy.Browse",
+                "App.Theme.Tdy.Preferences",
+                mContext));
     }
 
     private void restoreState() {
@@ -429,9 +437,9 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         String[] split = Helpers.splitData(data);
 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
-        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
+        mVideoGridScale = Helpers.parseFloat(split, 1, 1.35f); // 3DY-Tube: ~3.5 large cards in a row (was 1.0 = 4 cards)
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
+        mColorSchemeIndex = Helpers.parseInt(split, 3, COLOR_SCHEME_TDY_INDEX); // 3DY-Tube default
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);

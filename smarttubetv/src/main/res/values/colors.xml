@@ -68,4 +68,30 @@
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
+
+    <!-- ===== 3DY-Tube theme tokens (YouTube-like dark palette) ===== -->
+    <color name="tdy_background">#0F0F0F</color>          <!-- page background -->
+    <color name="tdy_surface">#212121</color>             <!-- cards, sidebar, panels -->
+    <color name="tdy_surface_raised">#272727</color>      <!-- chips, buttons, hovered surfaces -->
+    <color name="tdy_surface_focused">#3F3F3F</color>     <!-- focused surface (non-card) -->
+    <color name="tdy_divider">#3F3F3F</color>            <!-- separator lines (rail) -->
+    <color name="tdy_text_primary">#F1F1F1</color>
+    <color name="tdy_text_secondary">#AAAAAA</color>
+    <color name="tdy_text_on_focus">#0F0F0F</color>       <!-- text on white focus pill -->
+    <color name="tdy_focus_outline">#F1F1F1</color>       <!-- focused card outline -->
+    <color name="tdy_focus_fill">#F1F1F1</color>          <!-- focused sidebar item / button pill -->
+    <color name="tdy_accent">#FF0000</color>              <!-- single accent: progress, markers -->
+    <color name="tdy_accent_secondary">#80FF0000</color>  <!-- buffered progress -->
+    <color name="tdy_progress_track">#4DFFFFFF</color>    <!-- progress background (30% white) -->
+    <color name="tdy_duration_badge_bg">#99000000</color> <!-- duration badge (60% black) -->
+    <color name="tdy_scrim">#99000000</color>             <!-- player overlay gradient -->
+    <color name="tdy_player_progress">#FFFFFFFF</color>  <!-- player timeline: played part (white, like YouTube TV) -->
+    <color name="tdy_player_buffered">#99FFFFFF</color>  <!-- player timeline: buffered part -->
+    <color name="tdy_player_track">#66FFFFFF</color>     <!-- player timeline: background -->
+    <color name="tdy_player_meta">#E6FFFFFF</color>      <!-- player meta line and times -->
+    <color name="tdy_text_on_focus_secondary">#606060</color> <!-- secondary text on white focus pill -->
+    <color name="lb_preference_decor_list_background">@color/tdy_surface</color> <!-- side panels (settings, description...) -->
+    <color name="comments_bg">@color/tdy_surface_raised</color>      <!-- comments / chat bubbles -->
+    <color name="comments_bg_pressed">@color/tdy_surface_focused</color>
+    <color name="tdy_player_button_bg">#B3303030</color>  <!-- player buttons and button groups (unfocused) -->
 </resources>

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.service;
 
+import java.util.ArrayList;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
@@ -242,7 +243,7 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_trending, MediaGroup.TYPE_TRENDING);
         mDefaultSections.put(R.string.header_kids_home, MediaGroup.TYPE_KIDS_HOME);
         mDefaultSections.put(R.string.header_sports, MediaGroup.TYPE_SPORTS);
-        mDefaultSections.put(R.string.badge_live, MediaGroup.TYPE_LIVE);
+        mDefaultSections.put(R.string.tdy_header_live, MediaGroup.TYPE_LIVE); // 3DY-Tube: "En direct"
         mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
         mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
         mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
@@ -250,7 +251,7 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         mDefaultSections.put(R.string.header_history, MediaGroup.TYPE_HISTORY);
         mDefaultSections.put(R.string.header_blocked_channels, MediaGroup.TYPE_BLOCKED_CHANNELS);
-        mDefaultSections.put(R.string.header_playlists, MediaGroup.TYPE_USER_PLAYLISTS);
+        mDefaultSections.put(R.string.tdy_header_library, MediaGroup.TYPE_USER_PLAYLISTS); // 3DY-Tube: "Bibliothèque"
         mDefaultSections.put(R.string.my_videos, MediaGroup.TYPE_MY_VIDEOS);
         mDefaultSections.put(R.string.playback_queue_category_title, MediaGroup.TYPE_PLAYBACK_QUEUE);
         mDefaultSections.put(R.string.header_settings, MediaGroup.TYPE_SETTINGS);
@@ -306,6 +307,49 @@ public class SidebarService implements ProfileChangeListener {
         enableSection(MediaGroup.TYPE_SETTINGS, true);
 
         cleanupPinnedItems();
+
+        applyTdyDefaultSections();
+    }
+
+    /**
+     * 3DY-Tube: one-time YouTube-like rail: Home, Subscriptions, Library, History, Music, Live, Gaming, News, Sports, Settings (like YouTube TV).
+     * Pinned channels/playlists are kept after them. Other sections can be re-enabled in the settings.
+     */
+    private void applyTdyDefaultSections() {
+        android.content.SharedPreferences prefs = mContext.getSharedPreferences("tdy_sidebar", Context.MODE_PRIVATE);
+        if (prefs.getBoolean("default_sections_applied_v2", false)) {
+            return;
+        }
+
+        List<Video> customItems = new ArrayList<>();
+        for (Video item : mPinnedItems) {
+            if (item != null && item.sectionId == -1) {
+                customItems.add(item);
+            }
+        }
+
+        mPinnedItems.clear();
+        for (int sectionId : new int[] {
+                MediaGroup.TYPE_HOME,
+                MediaGroup.TYPE_SUBSCRIPTIONS,
+                MediaGroup.TYPE_USER_PLAYLISTS,
+                MediaGroup.TYPE_HISTORY,
+                MediaGroup.TYPE_MUSIC,
+                MediaGroup.TYPE_LIVE,
+                MediaGroup.TYPE_GAMING,
+                MediaGroup.TYPE_NEWS,
+                MediaGroup.TYPE_SPORTS,
+                MediaGroup.TYPE_SETTINGS}) {
+            Video section = new Video();
+            section.sectionId = sectionId;
+            mPinnedItems.add(section);
+        }
+        mPinnedItems.addAll(customItems);
+        mIsSettingsSectionEnabled = true;
+        mBootSectionId = MediaGroup.TYPE_HOME;
+
+        persistState();
+        prefs.edit().putBoolean("default_sections_applied_v2", true).apply();
     }
 
     private void transferOldPinnedItems() {

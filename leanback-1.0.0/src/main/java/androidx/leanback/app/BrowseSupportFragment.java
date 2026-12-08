@@ -1104,7 +1104,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 if (isVerticalScrolling() || mShowingHeaders || !isHeadersDataReady()) {
                     return focused;
                 }
-                return mHeadersSupportFragment.getVerticalGridView();
+                // 3DY-Tube: enter the rail on the section currently displayed
+                // (the headers list may keep a stale internal selection when sections load asynchronously)
+                VerticalGridView headersGrid = mHeadersSupportFragment.getVerticalGridView();
+                if (mCollapsedHeadersWidth > 0 && headersGrid != null && headersGrid.getSelectedPosition() != mSelectedPosition) {
+                    headersGrid.setSelectedPosition(mSelectedPosition);
+                }
+                return headersGrid;
             } else if (direction == towardEnd) {
                 if (isVerticalScrolling()) {
                     return focused;
@@ -1446,17 +1452,34 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         }
     }
 
+    // 3DY-Tube: when > 0, "hidden" headers become a collapsed icon rail of this width (px)
+    private int mCollapsedHeadersWidth;
+
+    public void setCollapsedHeadersWidth(int widthPx) {
+        mCollapsedHeadersWidth = widthPx;
+    }
+
+    public int getCollapsedHeadersWidth() {
+        return mCollapsedHeadersWidth;
+    }
+
     private void setHeadersOnScreen(boolean onScreen) {
         MarginLayoutParams lp;
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        if (mCollapsedHeadersWidth > 0) {
+            lp.setMarginStart(0);
+            lp.width = onScreen ? mContainerListMarginStart : mCollapsedHeadersWidth;
+        } else {
+            lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+        }
         containerList.setLayoutParams(lp);
     }
 
     void showHeaders(boolean show) {
         if (DEBUG) Log.v(TAG, "showHeaders " + show);
+        mHeadersSupportFragment.setKeepChildrenVisible(mCollapsedHeadersWidth > 0);
         mHeadersSupportFragment.setHeadersEnabled(show);
         setHeadersOnScreen(show);
         expandMainFragment(!show);
@@ -1464,7 +1487,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        params.setMarginStart(!expand ? mContainerListMarginStart : mCollapsedHeadersWidth); // 3DY-Tube: room for the rail
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 
@@ -1831,7 +1854,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View searchOrbView = getTitleViewAdapter().getSearchAffordanceView();
         if (searchOrbView != null) {
             MarginLayoutParams lp = (MarginLayoutParams) searchOrbView.getLayoutParams();
-            lp.setMarginStart(onScreen ? 0 : -mContainerListMarginStart);
+            lp.setMarginStart(onScreen || mCollapsedHeadersWidth > 0 ? 0 : -mContainerListMarginStart);
             searchOrbView.setLayoutParams(lp);
         }
     }

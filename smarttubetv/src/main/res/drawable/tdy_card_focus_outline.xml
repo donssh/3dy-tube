@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DY-Tube: focused card outline drawn over the thumbnail -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent"/>
+    <stroke android:width="@dimen/tdy_card_focus_outline" android:color="@color/tdy_focus_outline"/>
+    <corners android:radius="@dimen/tdy_card_radius"/>
+</shape>

@@ -186,13 +186,21 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
+                if (mHeadersEnabled || mKeepChildrenVisible) { // 3DY-Tube: collapsed icon rail stays visible
                     listView.setChildrenVisibility(View.VISIBLE);
                 } else {
                     listView.setChildrenVisibility(View.INVISIBLE);
                 }
             }
         }
+    }
+
+    // 3DY-Tube: keep header items visible when headers are "hidden" (collapsed icon rail)
+    private boolean mKeepChildrenVisible;
+
+    void setKeepChildrenVisible(boolean keep) {
+        mKeepChildrenVisible = keep;
+        updateListViewVisibility();
     }
 
     void setHeadersEnabled(boolean enabled) {

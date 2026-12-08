@@ -64,6 +64,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (getContext() == null) {
             return;
         }
+
+        // 3DY-Tube: collapsed icon rail instead of hidden headers
+        if (Helpers.getThemeAttr(getContext(), R.attr.cardFocusOutline) != 0) {
+            setCollapsedHeadersWidth(getResources().getDimensionPixelSize(R.dimen.tdy_sidebar_collapsed_width));
+        }
         
         mCrashRestorer = new CrashRestorer(getContext(), savedInstanceState);
         mIsFragmentCreated = true;

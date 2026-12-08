@@ -242,8 +242,9 @@ public class ScreensaverManager {
         }
 
         // Disable dimming on certain circumstances
+        // 3DY-Tube: never dim on inactivity (Fire OS has its own screensaver)
         if (show && mMode == MODE_SCREENSAVER &&
-                (       isPlaying() ||
+                (       true || isPlaying() ||
                         isSigning() ||
                         getGeneralData().getScreensaverTimeoutMs() == GeneralData.SCREENSAVER_TIMEOUT_NEVER
                 )

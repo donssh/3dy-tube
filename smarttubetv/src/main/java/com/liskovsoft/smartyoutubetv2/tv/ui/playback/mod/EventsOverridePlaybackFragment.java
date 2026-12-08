@@ -7,6 +7,7 @@ import android.view.View;
 import androidx.leanback.app.PlaybackSupportFragment;
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragment;
 
 /**
@@ -72,6 +73,14 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
                 //}
 
                 if (keyAction == KeyEvent.ACTION_DOWN) {
+                    // 3DY-Tube: controls appear on play/pause, LEFT/RIGHT seek right away (YouTube TV)
+                    if (controlsHidden && PlaybackTransportRowPresenter.isTdyStyle(getContext())) {
+                        PlaybackTransportRowPresenter.requestTdyFocus(getView(),
+                                keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT);
+                        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                            consumeEvent = true; // only show the controls
+                        }
+                    }
                     tickle();
                 }
                 break;

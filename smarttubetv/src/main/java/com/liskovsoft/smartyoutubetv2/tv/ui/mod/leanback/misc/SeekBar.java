@@ -104,6 +104,12 @@ public final class SeekBar extends View {
                 R.dimen.lb_playback_transport_progressbar_active_radius);
     }
 
+    /** 3DY-Tube: color of the unplayed part of the bar. */
+    public void setTrackColor(int color) {
+        mBackgroundPaint.setColor(color);
+        invalidate();
+    }
+
     /**
      * Set radius in pixels for thumb when SeekBar is focused.
      */

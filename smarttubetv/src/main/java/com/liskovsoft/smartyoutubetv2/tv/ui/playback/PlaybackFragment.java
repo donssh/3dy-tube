@@ -130,6 +130,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(null); // trying to fix bug with presets
 
+        // 3DY-Tube: controls higher on the screen so the "Up next" row peeks below (refs/tv_lecteur_play.png)
+        if (getContext() != null && com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.isTdyStyle(getContext())) {
+            Helpers.setField(this, "mPaddingBottom", getResources().getDimensionPixelSize(R.dimen.tdy_player_controls_padding_bottom));
+        }
+
         if (getContext() == null) {
             throw new IllegalStateException("Can't create PlaybackFragment: the context is null");
         }
@@ -864,11 +869,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (getContext() != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_UP); // color of thumb cannot be changed
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.TdyIconSpan.thumbUp(getContext()), Helpers.NON_BREAKING_SPACE, video.likeCount); // 3DY-Tube: Material icon instead of emoji
         }
 
         if (getContext() != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.TdyIconSpan.thumbDown(getContext()), Helpers.NON_BREAKING_SPACE, video.dislikeCount);
         }
 
         if (getContext() != null && video.subscriberCount != null) {

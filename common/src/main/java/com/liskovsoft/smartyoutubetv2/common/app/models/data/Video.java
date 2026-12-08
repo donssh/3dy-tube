@@ -93,6 +93,7 @@ public final class Video {
     public String likeCount;
     public String dislikeCount;
     public String subscriberCount;
+    public String authorImageUrl; // 3DY-Tube: channel avatar (channel page header)
     public float volume = 1.0f;
     public boolean deArrowProcessed;
     public boolean isLiveEnd;

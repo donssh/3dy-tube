@@ -57,6 +57,25 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                         viewHolder.getSubtitle().setText(glue.getSubtitle());
                         // MOD: add extra title line
                         //viewHolder.getBody().setText(glue.getBody());
+
+                        if (PlaybackTransportRowPresenter.isTdyStyle(viewHolder.view.getContext())) {
+                            applyTdyStyle(viewHolder);
+                        }
+                    }
+
+                    /** 3DY-Tube: bold title + light meta line at the top (refs/tv_lecteur_description.png). */
+                    private void applyTdyStyle(ViewHolder viewHolder) {
+                        android.content.res.Resources res = viewHolder.view.getResources();
+                        viewHolder.getTitle().setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                                res.getDimension(com.liskovsoft.smartyoutubetv2.tv.R.dimen.tdy_player_title_size));
+                        viewHolder.getTitle().setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                        viewHolder.getTitle().setTextColor(androidx.core.content.ContextCompat.getColor(viewHolder.view.getContext(),
+                                com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_text_primary));
+                        viewHolder.getSubtitle().setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                                res.getDimension(com.liskovsoft.smartyoutubetv2.tv.R.dimen.tdy_player_meta_size));
+                        viewHolder.getSubtitle().setTextColor(androidx.core.content.ContextCompat.getColor(viewHolder.view.getContext(),
+                                com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_player_meta));
+                        viewHolder.getBody().setVisibility(View.GONE);
                     }
 
                     private void fixOverlappedTitle(ViewHolder viewHolder) {

@@ -142,6 +142,22 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         // Will display as follows:
         // play/pause, previous, rewind, fast forward, next
         //   > /||      |<        <<        >>         >|
+        if (com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TdyPlayerButtons.isEnabled(getContext())) {
+            // 3DY-Tube: fixed YouTube TV row, laid out by ControlBar (left / center / right groups)
+            adapter.add(mActions.get(R.id.action_channel));
+            adapter.add(mActions.get(R.id.action_info));
+            adapter.add(mActions.get(R.id.action_subscribe));
+            adapter.add(mSkipPreviousAction);
+            super.onCreatePrimaryActions(adapter); // play / pause
+            adapter.add(mSkipNextAction);
+            adapter.add(mActions.get(R.id.action_thumbs_up));
+            adapter.add(mActions.get(R.id.action_thumbs_down));
+            adapter.add(mActions.get(R.id.action_chat));
+            adapter.add(mActions.get(R.id.action_playlist_add));
+            adapter.add(mActions.get(R.id.lb_control_closed_captioning));
+            adapter.add(mActions.get(R.id.lb_control_high_quality));
+            return;
+        }
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE)) {
             super.onCreatePrimaryActions(adapter);
         }
@@ -199,6 +215,9 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     protected void onCreateSecondaryActions(ArrayObjectAdapter adapter) {
         // Does nothing
         super.onCreateSecondaryActions(adapter);
+        if (com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TdyPlayerButtons.isEnabled(getContext())) {
+            return; // 3DY-Tube: everything is in the primary row
+        }
 
         // MAX: 7 items. But with custom modification it supports more.
         // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}

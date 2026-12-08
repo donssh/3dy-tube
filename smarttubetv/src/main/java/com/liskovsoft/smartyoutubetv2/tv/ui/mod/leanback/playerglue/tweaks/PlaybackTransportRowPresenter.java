@@ -1008,7 +1008,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
             // player controls hidden
             vh.setControlsMode(ViewHolder.CONTROLS_MODE_FULL);
-            vh.mProgressBar.requestFocus();
+            if (!isTdyStyle(vh.view.getContext())) { // 3DY-Tube: focus set by EventsOverridePlaybackFragment
+                vh.mProgressBar.requestFocus();
+            }
         }
 
         // MOD: reset player focus
@@ -1037,11 +1039,56 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
     @Override
     protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(
+        boolean isTdy = isTdyStyle(parent.getContext());
+        View v = LayoutInflater.from(parent.getContext()).inflate(isTdy ?
+                com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row_tdy :
                 com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row, parent, false);
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
         initRow(vh);
+        if (isTdy) {
+            applyTdyStyle(vh);
+        }
         return vh;
+    }
+
+    /** 3DY-Tube theme active (YouTube TV player layout). */
+    /**
+     * 3DY-Tube: when the controls appear, focus play/pause (YouTube TV) or the timeline (seek keys).
+     */
+    public static void requestTdyFocus(View root, boolean timeline) {
+        if (root == null) {
+            return;
+        }
+        if (timeline) {
+            View progress = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.playback_progress);
+            if (progress != null) {
+                progress.requestFocus();
+            }
+            return;
+        }
+        View bar = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.control_bar);
+        if (bar instanceof ControlBar && ((ControlBar) bar).getChildCount() > 0) {
+            ControlBar controlBar = (ControlBar) bar;
+            View child = controlBar.getChildAt(controlBar.getDefaultFocusIndex());
+            if (child != null) {
+                child.requestFocus();
+            }
+        }
+    }
+
+    public static boolean isTdyStyle(android.content.Context context) {
+        return com.liskovsoft.sharedutils.helpers.Helpers.getThemeAttr(context,
+                com.liskovsoft.smartyoutubetv2.tv.R.attr.cardFocusOutline) != 0;
+    }
+
+    /** 3DY-Tube: thin white timeline with a round knob only when focused (refs/tv_lecteur_timeline.png). */
+    private static void applyTdyStyle(ViewHolder vh) {
+        android.content.res.Resources res = vh.view.getResources();
+        vh.mProgressBar.setBarHeight(res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.tdy_player_bar_height));
+        vh.mProgressBar.setActiveBarHeight(res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.tdy_player_bar_active_height));
+        vh.mProgressBar.setActiveRadius(res.getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.tdy_player_knob_radius));
+        vh.mProgressBar.setTrackColor(androidx.core.content.ContextCompat.getColor(vh.view.getContext(),
+                com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_player_track));
     }
 
     private void initRow(final ViewHolder vh) {

@@ -127,9 +127,13 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
                         AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED);
 
                 // MOD: enable control tooltips
-                if (tooltipsEnabled) {
+                if (tooltipsEnabled && !TdyPlayerButtons.isEnabled(vh.view.getContext())) {
                     TooltipCompatHandler.setTooltipText(vh.mFocusableView, action.getLabel1());
                 }
+            }
+
+            if (TdyPlayerButtons.isEnabled(vh.view.getContext())) {
+                TdyPlayerButtons.apply(vh, action); // 3DY-Tube: YouTube TV buttons
             }
         }
 

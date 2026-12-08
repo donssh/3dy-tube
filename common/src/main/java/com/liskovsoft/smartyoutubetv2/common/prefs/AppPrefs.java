@@ -109,6 +109,15 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         setData(getProfileKey(SIDEBAR_DATA,  true), data);
     }
 
+    /** 3DY-Tube: per-account value, scoped like the sidebar data (always per profile). */
+    public String getSidebarProfileData(String key) {
+        return getData(getProfileKey(key, true));
+    }
+
+    public void setSidebarProfileData(String key, String data) {
+        setData(getProfileKey(key, true), data);
+    }
+
     public String getProfileData(String key) {
         //String data = getData(getProfileKey(key, isMultiProfilesEnabled()));
 

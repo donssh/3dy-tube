@@ -315,9 +315,11 @@ public class SidebarService implements ProfileChangeListener {
      * 3DY-Tube: one-time YouTube-like rail: Home, Subscriptions, Library, History, Music, Live, Gaming, News, Sports, Settings (like YouTube TV).
      * Pinned channels/playlists are kept after them. Other sections can be re-enabled in the settings.
      */
+    private static final String TDY_SIDEBAR_APPLIED = "tdy_sidebar_applied_v3";
+
     private void applyTdyDefaultSections() {
-        android.content.SharedPreferences prefs = mContext.getSharedPreferences("tdy_sidebar", Context.MODE_PRIVATE);
-        if (prefs.getBoolean("default_sections_applied_v2", false)) {
+        // Sidebar data is stored per account: the one-time layout must be applied per account too
+        if ("1".equals(mPrefs.getSidebarProfileData(TDY_SIDEBAR_APPLIED))) {
             return;
         }
 
@@ -349,7 +351,7 @@ public class SidebarService implements ProfileChangeListener {
         mBootSectionId = MediaGroup.TYPE_HOME;
 
         persistState();
-        prefs.edit().putBoolean("default_sections_applied_v2", true).apply();
+        mPrefs.setSidebarProfileData(TDY_SIDEBAR_APPLIED, "1");
     }
 
     private void transferOldPinnedItems() {
@@ -371,5 +373,6 @@ public class SidebarService implements ProfileChangeListener {
     @Override
     public void onProfileChanged() {
         restoreState();
+        applyTdyDefaultSections(); // 3DY-Tube: new account -> YouTube-like rail
     }
 }

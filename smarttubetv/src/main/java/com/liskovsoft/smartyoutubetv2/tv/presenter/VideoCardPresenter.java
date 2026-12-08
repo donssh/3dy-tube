@@ -140,7 +140,11 @@ public class VideoCardPresenter extends LongClickPresenter {
             imageWrapper.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
-                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                    if (isTdyChannelCard(cardView)) {
+                        outline.setOval(0, 0, view.getWidth(), view.getHeight()); // channel: round avatar
+                    } else {
+                        outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                    }
                 }
             });
             imageWrapper.setClipToOutline(true);
@@ -177,6 +181,7 @@ public class VideoCardPresenter extends LongClickPresenter {
             View imageWrapper = view.findViewById(R.id.main_image_wrapper);
             if (imageWrapper != null && VERSION.SDK_INT >= 23) {
                 imageWrapper.setForeground(selected ? ContextCompat.getDrawable(view.getContext(),
+                        isTdyChannelCard(view) ? R.drawable.tdy_card_focus_outline_circle :
                         Helpers.getThemeAttr(view.getContext(), R.attr.cardFocusOutline)) : null);
             }
             TextView titleText = view.findViewById(R.id.title_text);
@@ -241,7 +246,36 @@ public class VideoCardPresenter extends LongClickPresenter {
             cardView.setMute(mCardPreviewType == MainUIData.CARD_PREVIEW_MUTED);
         }
 
-        cardView.setMainImageDimensions(mWidth, mHeight);
+        // 3DY-Tube: channel (e.g. in search results): round avatar, centered text (refs/tv_recherche_resultats.png)
+        boolean channelCard = mIsTdyStyle && video.isChannel();
+        cardView.setTag(R.id.tdy_channel_card, channelCard);
+        int imageWidth = channelCard ? mHeight : mWidth;
+        if (mIsTdyStyle) {
+            int gravity = channelCard ? android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.START;
+            TextView titleText = cardView.findViewById(R.id.title_text);
+            TextView contentText = cardView.findViewById(R.id.content_text);
+            for (TextView text : new TextView[] {titleText, contentText}) {
+                if (text != null) {
+                    text.setGravity(gravity);
+                    text.setTextAlignment(channelCard ? View.TEXT_ALIGNMENT_CENTER : View.TEXT_ALIGNMENT_VIEW_START);
+                    android.view.ViewGroup.LayoutParams tlp = text.getLayoutParams();
+                    if (tlp != null && tlp.width != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+                        tlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT; // gravity needs the full card width
+                        text.setLayoutParams(tlp);
+                    }
+                }
+            }
+            if (channelCard) {
+                cardView.setBadgeText(null);
+                cardView.setProgress(0);
+            }
+            View imageWrapper = cardView.findViewById(R.id.main_image_wrapper);
+            if (imageWrapper != null) {
+                imageWrapper.invalidateOutline();
+            }
+            updateCardBackgroundColor(cardView, cardView.isSelected());
+        }
+        cardView.setMainImageDimensions(imageWidth, mHeight);
 
         if (context instanceof Activity && ((Activity) context).isDestroyed()) {
             // Glide.with(context): IllegalArgumentException: You cannot start a load for a destroyed activity
@@ -254,7 +288,7 @@ public class VideoCardPresenter extends LongClickPresenter {
                 //.placeholder(mDefaultCardImage)
                 .apply(ViewUtil.glideOptions())
                 // improve image compression on low end devices
-                .override(mWidth, mHeight)
+                .override(imageWidth, mHeight)
                 // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule
                 // Cache makes app crashing on old android versions
                 .diskCacheStrategy(VERSION.SDK_INT > 21 ? DiskCacheStrategy.ALL : DiskCacheStrategy.NONE)
@@ -269,6 +303,10 @@ public class VideoCardPresenter extends LongClickPresenter {
                         .error(R.drawable.card_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
+    }
+
+    private static boolean isTdyChannelCard(View cardView) {
+        return Boolean.TRUE.equals(cardView.getTag(R.id.tdy_channel_card));
     }
 
     @Override

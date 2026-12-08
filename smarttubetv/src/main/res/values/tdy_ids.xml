@@ -2,4 +2,6 @@
 <resources>
     <!-- 3DY-Tube: tag key of a player button = its group (TdyPlayerButtons.GROUP_*) -->
     <item name="tdy_player_group" type="id"/>
+    <!-- 3DY-Tube: tag key of a card = true when it shows a channel (round avatar) -->
+    <item name="tdy_channel_card" type="id"/>
 </resources>

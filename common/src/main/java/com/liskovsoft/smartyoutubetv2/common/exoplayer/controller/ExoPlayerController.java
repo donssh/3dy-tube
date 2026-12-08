@@ -83,7 +83,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
 
     private void applyShield720pFix() {
         PlayerData playerData = PlayerData.instance(mContext);
-        mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_VIDEO)));
+        mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getResolvedVideoFormat())); // 3DY-Tube: Auto resolved
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_AUDIO)));
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_SUBTITLE)));
     }

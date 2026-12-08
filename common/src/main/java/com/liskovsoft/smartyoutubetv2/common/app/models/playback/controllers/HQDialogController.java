@@ -196,7 +196,7 @@ public class HQDialogController extends BasePlayerController {
                         return;
                     }
 
-                    FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+                    FormatItem format = getPlayerData().getResolvedVideoFormat(); // 3DY-Tube: Auto resolved
                     getPlayer().setFormat(format);
 
                     if (!getPlayer().containsMedia()) {

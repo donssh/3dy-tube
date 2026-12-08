@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQualityHelper;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
@@ -68,13 +70,14 @@ public class ExoMediaSourceFactory {
     private static final Uri DASH_MANIFEST_URI = Uri.parse("https://example.com/test.mpd");
     private static final String DASH_MANIFEST_EXTENSION = "mpd";
     private static final String HLS_PLAYLIST_EXTENSION = "m3u8";
-    private static final boolean USE_BANDWIDTH_METER = false;
+    private static final boolean USE_BANDWIDTH_METER = true; // 3DY-Tube: measured bandwidth feeds the Auto quality
     private TrackErrorFixer mTrackErrorFixer;
     private DataSource.Factory mMediaDataSourceFactory;
     private DataSource.Factory mSabrMediaDataSourceFactory;
 
     public ExoMediaSourceFactory(Context context) {
         mContext = context;
+        AutoQualityHelper.listen(context, BANDWIDTH_METER);
     }
 
     public MediaSource fromSabrFormatInfo(MediaItemFormatInfo formatInfo) {

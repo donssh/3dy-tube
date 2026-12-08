@@ -452,7 +452,7 @@ public class VideoStateController extends BasePlayerController {
         if (getPlayerData().getTempVideoFormat() != null) {
             getPlayer().setFormat(getPlayerData().getTempVideoFormat());
         } else {
-            getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+            getPlayer().setFormat(getPlayerData().getResolvedVideoFormat()); // 3DY-Tube: Auto resolved
         }
     }
 

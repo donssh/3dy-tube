@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQualityHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -717,7 +718,20 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
     }
 
+    /** 3DY-Tube: default quality is Auto (resolved at playback start, see AutoQualityHelper). */
     public FormatItem getDefaultVideoFormat() {
+        return FormatItem.VIDEO_AUTO;
+    }
+
+    /** 3DY-Tube: concrete format to play (Auto resolved from the measured bandwidth). */
+    public FormatItem getResolvedVideoFormat() {
+        FormatItem format = getFormat(FormatItem.TYPE_VIDEO);
+        return format == null || AutoQualityHelper.isAuto(format) ?
+                AutoQualityHelper.resolve(mPrefs.getContext(), getDeviceMaxVideoFormat()) : format;
+    }
+
+    /** Best format supported by the device (was the SmartTube default). */
+    public FormatItem getDeviceMaxVideoFormat() {
         FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
 
         if (formatItem == null) {
@@ -795,6 +809,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
         // afrData was there
         mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultVideoFormat());
+        if (AutoQualityHelper.shouldMigrateToAuto(mPrefs.getContext())) { // 3DY-Tube: one-time switch to Auto
+            mVideoFormat = FormatItem.VIDEO_AUTO;
+        }
         mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
         mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat());
         mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_MEDIUM);

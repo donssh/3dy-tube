@@ -18,6 +18,24 @@ public class SearchTagsActivity extends LeanbackActivity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        // 3DY-Tube: BACK on the results returns to the on-screen keyboard
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && mFragment != null) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && mFragment.onTdyBack()) {
+                mTdyBackConsumed = true;
+                return true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP && mTdyBackConsumed) {
+                mTdyBackConsumed = false;
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean mTdyBackConsumed;
+
+    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         // If there are no results found, press the left key to reselect the microphone
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !mFragment.hasResults()) {

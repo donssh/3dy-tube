@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tdy_search_pill">Rechercher</string>
+    <string name="tdy_key_space">ESPACE</string>
+    <string name="tdy_key_clear">EFFACER</string>
+    <string name="tdy_key_search">RECHERCHER</string>
 </resources>

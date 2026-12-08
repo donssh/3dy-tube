@@ -55,6 +55,8 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     private boolean mIsStopping;
     private SearchTagsProvider mSearchTagsProvider;
     private ProgressBarManager mProgressBarManager;
+    /** 3DY-Tube: when set, suggestions go to the search panel instead of a tags row */
+    private androidx.core.util.Consumer<List<String>> mTdySuggestionsListener;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -127,6 +129,10 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
 
     protected void setSearchTagsProvider(SearchTagsProvider provider) {
         mSearchTagsProvider = provider;
+    }
+
+    protected void setTdySuggestionsListener(androidx.core.util.Consumer<List<String>> listener) {
+        mTdySuggestionsListener = listener;
     }
 
     protected void setSearchTagsLongPressListener(OnItemLongPressedListener listener) {
@@ -206,6 +212,10 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
 
         String query = adapter.getAdapterOptions().get(PaginationAdapter.KEY_TAG);
         mSearchTagsProvider.search(query, results -> {
+            if (mTdySuggestionsListener != null) {
+                mTdySuggestionsListener.accept(toCompletions(results));
+                return;
+            }
             adapter.addAllItems(results);
             attachAdapter(0, adapter);
             // Same suggestions in the keyboard

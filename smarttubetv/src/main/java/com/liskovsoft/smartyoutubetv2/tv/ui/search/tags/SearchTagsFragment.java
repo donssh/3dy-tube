@@ -44,6 +44,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private SearchData mSearchData;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
+    // 3DY-Tube: YouTube TV search page (refs/tv_recherche.png)
+    private com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.tdy.TdySearchPanel mTdyPanel;
+    private boolean mTdyFocusResults;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -73,6 +76,185 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mCardPresenter.setOnItemViewLongPressedListener(listener);
         mShortsPresenter.setOnItemViewLongPressedListener(listener);
         setSearchTagsLongPressListener(listener);
+    }
+
+    private boolean isTdy() {
+        return mTdyPanel != null;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull android.view.View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        if (getContext() == null || !com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.isTdyStyle(getContext())) {
+            return;
+        }
+
+        initTdy(view);
+    }
+
+    private void initTdy(android.view.View root) {
+        android.content.Context context = root.getContext();
+        android.content.res.Resources res = context.getResources();
+        float density = res.getDisplayMetrics().density;
+        androidx.leanback.widget.SearchBar searchBar = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_bar);
+        android.view.View items = searchBar.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_bar_items);
+        androidx.leanback.widget.SearchEditText editor = searchBar.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_text_editor);
+
+        // Orbs hidden: the on-screen keyboard has search / voice keys
+        for (int id : new int[] {com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_bar_speech_orb,
+                com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_bar_search_orb, com.liskovsoft.smartyoutubetv2.tv.R.id.search_settings_orb}) {
+            android.view.View orb = searchBar.findViewById(id);
+            if (orb != null) {
+                orb.setVisibility(android.view.View.GONE);
+                orb.setFocusable(false);
+            }
+        }
+
+        // Search bar: big pill (561x36 dp at 78,33)
+        android.view.ViewGroup.MarginLayoutParams barLp = (android.view.ViewGroup.MarginLayoutParams) searchBar.getLayoutParams();
+        barLp.topMargin = Math.round(33 * density);
+        searchBar.setLayoutParams(barLp);
+        android.widget.RelativeLayout.LayoutParams lp = (android.widget.RelativeLayout.LayoutParams) items.getLayoutParams();
+        lp.width = Math.round(561 * density);
+        lp.height = Math.round(36 * density);
+        lp.setMarginStart(Math.round(78 * density));
+        lp.topMargin = 0;
+        lp.bottomMargin = 0;
+        items.setLayoutParams(lp);
+        items.setPadding(Math.round(16 * density), 0, Math.round(16 * density), 0);
+        android.widget.RelativeLayout.LayoutParams elp = (android.widget.RelativeLayout.LayoutParams) editor.getLayoutParams();
+        elp.setMarginStart(0);
+        editor.setLayoutParams(elp);
+        editor.setPadding(0, 0, 0, 0);
+        editor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 21);
+        editor.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, com.liskovsoft.smartyoutubetv2.tv.R.font.roboto_bold));
+        editor.setHint(com.liskovsoft.smartyoutubetv2.tv.R.string.tdy_search_pill);
+        // No system keyboard: text comes from the on-screen keyboard
+        editor.setFocusable(false);
+        editor.setFocusableInTouchMode(false);
+        items.setFocusable(true);
+        items.setClickable(true);
+        items.setOnClickListener(v -> showTdyPanel(true));
+        items.setOnFocusChangeListener((v, focused) -> updateTdyBar(items, editor, focused));
+        updateTdyBar(items, editor, false);
+
+        mTdyPanel = new com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.tdy.TdySearchPanel(context,
+                new com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.tdy.TdySearchPanel.Callback() {
+                    @Override
+                    public void onText(String text) {
+                        mNewQuery = TextUtils.isEmpty(text) ? null : text; // not a voice query
+                        setSearchQuery(text, false);
+                        if (TextUtils.isEmpty(text)) {
+                            loadSearchTags("");
+                        }
+                    }
+
+                    @Override
+                    public void onSubmit() {
+                        String text = getSearchBarText();
+                        if (!TextUtils.isEmpty(text)) {
+                            submitQuery(text);
+                        }
+                    }
+
+                    @Override
+                    public void onVoice() {
+                        startRecognition();
+                    }
+
+                    @Override
+                    public void onSuggestion(String suggestion) {
+                        mTdyPanel.syncText(suggestion);
+                        setSearchQuery(suggestion, true);
+                    }
+                });
+        ((android.view.ViewGroup) root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_frame)).addView(mTdyPanel,
+                new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Logo top right
+        android.widget.ImageView logo = new android.widget.ImageView(context);
+        logo.setImageResource(com.liskovsoft.smartyoutubetv2.tv.R.drawable.tdy_logo);
+        logo.setAdjustViewBounds(true);
+        android.widget.FrameLayout.LayoutParams logoLp = new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(24 * density), android.view.Gravity.END | android.view.Gravity.TOP);
+        logoLp.topMargin = Math.round(39 * density);
+        logoLp.rightMargin = Math.round(54 * density);
+        ((android.view.ViewGroup) root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_frame)).addView(logo, logoLp);
+
+        setTdySuggestionsListener(suggestions -> {
+            if (mTdyPanel != null) {
+                mTdyPanel.setSuggestions(suggestions);
+                if (mTdyPanel.getVisibility() == android.view.View.VISIBLE) {
+                    mTdyPanel.focusDefault();
+                }
+            }
+        });
+        showTdyPanel(true);
+    }
+
+    private void updateTdyBar(android.view.View items, android.widget.TextView editor, boolean focused) {
+        android.content.Context context = items.getContext();
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(items.getLayoutParams().height / 2f);
+        bg.setColor(androidx.core.content.ContextCompat.getColor(context,
+                focused ? com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_focus_fill : com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_surface_raised));
+        items.setBackground(bg);
+        editor.setTextColor(focused ? androidx.core.content.ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_text_on_focus) : 0xFFFFFFFF);
+        editor.setHintTextColor(focused ? 0xFF606060 : 0xFF6E6E6E);
+    }
+
+    /** Keyboard + suggestions visible (results hidden), or results visible. */
+    private void showTdyPanel(boolean show) {
+        if (mTdyPanel == null || getView() == null) {
+            return;
+        }
+        android.view.View results = getView().findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_results_frame);
+        mTdyPanel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+        // bar: wide while typing, narrower above the results (refs/tv_recherche_resultats.png)
+        android.view.View items = getView().findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.lb_search_bar_items);
+        if (items != null) {
+            android.view.ViewGroup.LayoutParams ilp = items.getLayoutParams();
+            ilp.width = Math.round((show ? 561 : 315) * getResources().getDisplayMetrics().density);
+            items.setLayoutParams(ilp);
+        }
+        if (results != null) {
+            results.setVisibility(show ? android.view.View.GONE : android.view.View.VISIBLE);
+        }
+        if (show) {
+            mTdyPanel.syncText(getSearchBarText());
+            mTdyPanel.post(() -> mTdyPanel.focusDefault());
+        }
+    }
+
+    /** Rows are laid out asynchronously: retry until a card has the focus. */
+    private void focusTdyResults(int attempts) {
+        androidx.leanback.widget.VerticalGridView grid = getRowsSupportFragment() != null ? getRowsSupportFragment().getVerticalGridView() : null;
+        if (grid == null || attempts <= 0 || mTdyPanel == null || mTdyPanel.getVisibility() == android.view.View.VISIBLE) {
+            return;
+        }
+        if (grid.getChildCount() > 0 && grid.requestFocus() && grid.hasFocus()) {
+            return;
+        }
+        grid.postDelayed(() -> focusTdyResults(attempts - 1), 150);
+    }
+
+    /** BACK on the results returns to the keyboard. */
+    public boolean onTdyBack() {
+        if (mTdyPanel != null && mTdyPanel.getVisibility() != android.view.View.VISIBLE) {
+            showTdyPanel(true);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void focusOnSearchField() {
+        if (isTdy()) {
+            showTdyPanel(true);
+            return;
+        }
+        super.focusOnSearchField();
     }
 
     @Override
@@ -121,6 +303,13 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         update(group);
 
         freeze(false);
+
+        if (mTdyFocusResults && getRowsSupportFragment() != null && getRowsSupportFragment().getVerticalGridView() != null
+                && hasResults()) {
+            mTdyFocusResults = false;
+            getRowsSupportFragment().setSelectedPosition(0);
+            focusTdyResults(10);
+        }
     }
 
     @Override
@@ -363,6 +552,12 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private void loadSearchResult(String searchQuery) {
         // Don't show suggested videos (empty query).
         // They are inaccurate and usually have problems with layout.
+        if (isTdy() && !TextUtils.isEmpty(searchQuery)) {
+            // a real search (keyboard, suggestion, voice): show the results
+            mTdyPanel.syncText(searchQuery);
+            showTdyPanel(false);
+            mTdyFocusResults = true;
+        }
         if (!TextUtils.isEmpty(searchQuery) && !searchQuery.equals(mSearchQuery)) {
             mSearchQuery = searchQuery;
             mSearchPresenter.onSearch(searchQuery);

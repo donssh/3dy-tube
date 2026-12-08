@@ -117,8 +117,16 @@ public class ChannelHeaderPresenter extends RowPresenter {
         });
         searchBar.setPermissionListener(() -> PermissionHelpers.verifyMicPermissions(context));
         searchTextEditor.setSelectAllOnFocus(true); // Select all on focus (easy clear previous search)
+        boolean tdy = com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.isTdyStyle(context);
+        if (tdy) {
+            initTdySearchPill(searchBar, speechOrbView, searchOrbView, searchSettingsOrbView, searchTextEditor);
+        }
         searchTextEditor.setOnFocusChangeListener((v, focused) -> {
             Log.d(TAG, "on search field focused");
+
+            if (tdy) {
+                updateTdySearchPill(searchBar, focused);
+            }
 
             if (mIsKeyboardAutoShowEnabled && focused) {
                 Helpers.showKeyboardAlt(v.getContext(), v);
@@ -152,6 +160,61 @@ public class ChannelHeaderPresenter extends RowPresenter {
                 previousListener.onFocusChange(v, focused);
             }
         });
+    }
+
+    /**
+     * 3DY-Tube: channel search styled like the home "Rechercher" pill (grey, white when focused, search icon),
+     * mic / settings / search orbs hidden (submit with the keyboard).
+     */
+    private void initTdySearchPill(SearchBar searchBar, SpeechOrbView speechOrb, SearchOrbView searchOrb,
+                                   SearchOrbView settingsOrb, SearchEditText editor) {
+        Context context = searchBar.getContext();
+        android.content.res.Resources res = context.getResources();
+        speechOrb.setVisibility(View.GONE);
+        speechOrb.setFocusable(false);
+        searchOrb.setVisibility(View.GONE);
+        settingsOrb.setVisibility(View.GONE);
+
+        View items = searchBar.findViewById(R.id.lb_search_bar_items);
+        android.widget.RelativeLayout.LayoutParams lp = (android.widget.RelativeLayout.LayoutParams) items.getLayoutParams();
+        lp.width = res.getDimensionPixelSize(R.dimen.tdy_channel_search_width);
+        lp.height = res.getDimensionPixelSize(R.dimen.tdy_search_pill_height);
+        lp.setMarginStart(res.getDimensionPixelSize(R.dimen.tdy_channel_header_padding_start));
+        lp.topMargin = 0;
+        lp.bottomMargin = 0;
+        items.setLayoutParams(lp);
+        items.setPadding(res.getDimensionPixelSize(R.dimen.tdy_search_pill_padding_h), 0, res.getDimensionPixelSize(R.dimen.tdy_search_pill_padding_h), 0);
+
+        android.widget.ImageView badge = searchBar.findViewById(R.id.lb_search_bar_badge);
+        badge.setImageResource(R.drawable.tdy_ic_search);
+        badge.setVisibility(View.VISIBLE);
+        android.widget.RelativeLayout.LayoutParams blp = (android.widget.RelativeLayout.LayoutParams) badge.getLayoutParams();
+        blp.width = blp.height = res.getDimensionPixelSize(R.dimen.tdy_channel_search_icon_size);
+        blp.setMarginStart(0);
+        badge.setLayoutParams(blp);
+
+        android.widget.RelativeLayout.LayoutParams elp = (android.widget.RelativeLayout.LayoutParams) editor.getLayoutParams();
+        elp.setMarginStart(res.getDimensionPixelSize(R.dimen.tdy_search_pill_icon_padding));
+        editor.setLayoutParams(elp);
+        editor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.tdy_search_pill_text_size));
+        editor.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, R.font.roboto));
+        editor.setPadding(0, 0, 0, 0);
+        updateTdySearchPill(searchBar, false);
+    }
+
+    private static void updateTdySearchPill(SearchBar searchBar, boolean focused) {
+        Context context = searchBar.getContext();
+        View items = searchBar.findViewById(R.id.lb_search_bar_items);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(context.getResources().getDimension(R.dimen.tdy_search_pill_radius));
+        bg.setColor(androidx.core.content.ContextCompat.getColor(context, focused ? R.color.tdy_focus_fill : R.color.tdy_surface_raised));
+        items.setBackground(bg);
+        int content = androidx.core.content.ContextCompat.getColor(context, focused ? R.color.tdy_text_on_focus : R.color.tdy_text_secondary);
+        SearchEditText editor = searchBar.findViewById(R.id.lb_search_text_editor);
+        editor.setTextColor(content);
+        editor.setHintTextColor(content);
+        android.widget.ImageView badge = searchBar.findViewById(R.id.lb_search_bar_badge);
+        badge.setColorFilter(content);
     }
 
     /** 3DY-Tube: YouTube TV channel header (avatar, name, subscribers), channel search below. */

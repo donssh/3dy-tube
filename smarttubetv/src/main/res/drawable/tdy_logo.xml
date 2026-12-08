@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DY-Tube logo (original): white hexagon ring ("3D" cube silhouette) + red play triangle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="@color/tdy_text_primary" android:fillType="evenOdd"
+        android:pathData="M50.00,10.00 L84.64,30.00 L84.64,70.00 L50.00,90.00 L15.36,70.00 L15.36,30.00 Z M50.00,20.00 L75.98,35.00 L75.98,65.00 L50.00,80.00 L24.02,65.00 L24.02,35.00 Z"/>
+    <path android:fillColor="@color/tdy_accent" android:pathData="M42.00,36.00 L42.00,64.00 L66.00,50.00 Z"/>
+</vector>

@@ -1,10 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 3DY-Tube: YouTube TV channel header (avatar, name, subscribers) above the channel search bar -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/lb_search_frame"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
     android:clipChildren="false"
+    android:clipToPadding="false"
     >
+    <LinearLayout
+        android:id="@+id/tdy_channel_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/tdy_channel_header_padding_start"
+        android:paddingTop="@dimen/tdy_channel_header_padding_top" >
+        <ImageView
+            android:id="@+id/tdy_channel_avatar"
+            android:layout_width="@dimen/tdy_channel_avatar_size"
+            android:layout_height="@dimen/tdy_channel_avatar_size"
+            android:layout_marginEnd="@dimen/tdy_channel_avatar_margin_end"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" >
+            <TextView
+                android:id="@+id/tdy_channel_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto_bold"
+                android:textSize="@dimen/tdy_channel_name_size"
+                android:textColor="@color/tdy_text_primary"
+                android:maxLines="1"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/tdy_channel_subs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tdy_channel_subs_margin_top"
+                android:fontFamily="@font/roboto"
+                android:textSize="@dimen/tdy_channel_subs_size"
+                android:textColor="@color/tdy_text_secondary" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/tdy_channel_subscribe"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tdy_player_button_size"
+            android:layout_marginStart="@dimen/tdy_channel_subscribe_margin_start"
+            android:gravity="center"
+            android:paddingStart="@dimen/tdy_player_pill_padding_h"
+            android:paddingEnd="@dimen/tdy_player_pill_padding_h"
+            android:background="@drawable/tdy_player_button_bg"
+            android:textColor="@color/tdy_pref_primary_text"
+            android:textSize="@dimen/tdy_player_pill_text_size"
+            android:fontFamily="@font/roboto_medium"
+            android:focusable="true"
+            android:clickable="true"
+            android:visibility="gone" />
+    </LinearLayout>
     <androidx.leanback.widget.SearchBar
         android:id="@+id/lb_search_bar"
         android:layout_marginTop="@dimen/lb_search_bar_padding_top"
@@ -13,4 +69,4 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         />
-</FrameLayout>
+</LinearLayout>

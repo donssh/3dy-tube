@@ -59,6 +59,12 @@ public class ChannelHeaderPresenter extends RowPresenter {
         boolean onSearchSubmit(String query);
         void onSearchSettingsClicked();
         String getChannelTitle();
+        default String getChannelName() { return null; }
+        default String getChannelSubs() { return null; }
+        default String getChannelAvatarUrl() { return null; }
+        /** null = unknown (button hidden) */
+        default Boolean isChannelSubscribed() { return null; }
+        default void onSubscribeClicked() { }
     }
 
     public static class ChannelHeaderCallback extends Row implements ChannelHeaderProvider {
@@ -148,6 +154,42 @@ public class ChannelHeaderPresenter extends RowPresenter {
         });
     }
 
+    /** 3DY-Tube: YouTube TV channel header (avatar, name, subscribers), channel search below. */
+    private void bindTdyHeader(View root, ChannelHeaderProvider provider, SearchBar searchBar) {
+        View header = root.findViewById(R.id.tdy_channel_header);
+        if (header == null) {
+            return;
+        }
+        Context context = root.getContext();
+        String name = provider.getChannelName();
+        android.widget.TextView nameView = root.findViewById(R.id.tdy_channel_name);
+        android.widget.TextView subsView = root.findViewById(R.id.tdy_channel_subs);
+        android.widget.ImageView avatarView = root.findViewById(R.id.tdy_channel_avatar);
+        nameView.setText(name != null ? name : context.getString(R.string.content_type_channel));
+        String subs = provider.getChannelSubs();
+        subsView.setText(subs);
+        subsView.setVisibility(subs != null ? View.VISIBLE : View.GONE);
+        String avatar = provider.getChannelAvatarUrl();
+        if (avatar != null) {
+            avatarView.setVisibility(View.VISIBLE);
+            com.bumptech.glide.Glide.with(context.getApplicationContext())
+                    .load(avatar)
+                    .apply(com.bumptech.glide.request.RequestOptions.circleCropTransform())
+                    .into(avatarView);
+        } else {
+            avatarView.setVisibility(View.GONE);
+        }
+        searchBar.setTitle(context.getString(R.string.tdy_channel_search));
+
+        android.widget.TextView subscribe = root.findViewById(R.id.tdy_channel_subscribe);
+        Boolean subscribed = provider.isChannelSubscribed();
+        subscribe.setVisibility(subscribed != null ? View.VISIBLE : View.GONE);
+        if (subscribed != null) {
+            subscribe.setText(subscribed ? R.string.tdy_player_subscribed : R.string.tdy_player_subscribe);
+            subscribe.setOnClickListener(v -> provider.onSubscribeClicked());
+        }
+    }
+
     @Override
     protected void onBindRowViewHolder(ViewHolder vh, Object item) {
         super.onBindRowViewHolder(vh, item);
@@ -161,6 +203,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         SearchOrbView searchSettingsOrbView = searchBar.findViewById(R.id.search_settings_orb);
         String channelName = provider.getChannelTitle();
         searchBar.setTitle(channelName != null ? channelName : context.getString(R.string.content_type_channel));
+        bindTdyHeader(vh.view, provider, searchBar);
         switch (SearchData.instance(context).getSpeechRecognizerType()) {
             case SearchData.SPEECH_RECOGNIZER_SYSTEM:
                 // NOP

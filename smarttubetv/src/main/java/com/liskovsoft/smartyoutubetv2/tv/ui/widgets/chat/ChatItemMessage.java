@@ -42,14 +42,19 @@ public class ChatItemMessage implements IMessage {
         ChatItemMessage message = new ChatItemMessage();
         message.mId = commentItem.getId();
         if (commentItem.getMessage() != null && !commentItem.getMessage().trim().isEmpty()) {
-            CharSequence header = ServiceHelper.combineItems(
+            // 3DY-Tube: author in bold, then grey meta (no thumb emoji)
+            CharSequence meta = ServiceHelper.combineItems(
                     " " + Video.TERTIARY_TEXT_DELIM + " ",
-                    commentItem.getAuthorName(),
-                    commentItem.getLikeCount() != null ? String.format("%s %s", commentItem.getLikeCount(), Helpers.THUMB_UP) : null,
                     commentItem.getPublishedDate(),
+                    commentItem.getLikeCount() != null ? TextUtils.concat(TdyIconSpan.thumbUp(context), "\u00A0", commentItem.getLikeCount()) : null,
                     commentItem.getReplyCount(),
                     commentItem.isLiked() ? String.format("(%s)", context.getString(R.string.you_liked)) : null);
-            message.mText = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), commentItem.getMessage());
+            CharSequence header = Utils.bold(commentItem.getAuthorName());
+            if (meta != null) {
+                header = TextUtils.concat(header, "  ", Utils.color(meta,
+                        androidx.core.content.ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_text_secondary)));
+            }
+            message.mText = TextUtils.concat(header, "\n", Utils.createSmallNewLine(), commentItem.getMessage());
         }
         message.mAuthor = ChatItemAuthor.from(commentItem);
         message.mCreatedAt = new Date();

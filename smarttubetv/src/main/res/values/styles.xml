@@ -49,7 +49,7 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
     <style name="App.Theme.Leanback.Browse" parent="Theme.Leanback.Browse">
-        <item name="android:windowBackground">@drawable/tdy_splash</item> <!-- 3DY-Tube: logo while the app starts -->
+        <item name="android:windowBackground">@color/tdy_background</item> <!-- 3DY-Tube: dark (was grey) -->
         <item name="brandColor">@color/fastlane_background_dark</item>
         <item name="brandAccentColor">@color/fastlane_background</item>
         <item name="shelfBackground">@color/shelf_background_dark</item>
@@ -266,8 +266,13 @@
         <item name="cardSelectedTextColor">@color/tdy_text_primary</item>
         <item name="cardFocusOutline">@drawable/tdy_card_focus_outline</item>
     </style>
+    <!-- 3DY-Tube: startup screen with the logo (SplashActivity only) -->
+    <style name="App.Theme.Tdy.Splash" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowBackground">@drawable/tdy_splash</item>
+    </style>
+
     <style name="App.Theme.Tdy.Browse" parent="App.Theme.Leanback.Browse">
-        <item name="android:windowBackground">@drawable/tdy_splash</item> <!-- replaced by a plain color once content is shown -->
+        <item name="android:windowBackground">@color/tdy_background</item>
         <item name="android:fontFamily">@font/roboto</item>
         <item name="brandColor">@color/tdy_background</item>
         <item name="brandAccentColor">@color/tdy_surface_raised</item> <!-- search orb: grey like YouTube -->

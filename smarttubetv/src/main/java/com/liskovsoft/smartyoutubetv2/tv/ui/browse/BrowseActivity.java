@@ -13,6 +13,10 @@ public class BrowseActivity extends LeanbackActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) {
+            // 3DY-Tube: keep the startup logo until the first content (removed in BrowseFragment.removeTdySplash)
+            getWindow().setBackgroundDrawableResource(R.drawable.tdy_splash);
+        }
         try {
             setContentView(R.layout.fragment_main);
         } catch (NoClassDefFoundError e) {

@@ -133,11 +133,25 @@ public class TdySearchPanel extends FrameLayout {
                 symbols.setOnClickListener(v -> toggleSymbols((TextView) v));
                 return symbols;
             case 2:
-                return createIconKey(R.drawable.tdy_ic_mic, v -> mCallback.onVoice());
+                // Fire TV has no speech recognizer for apps (voice goes through Alexa): no mic key there
+                if (isVoiceAvailable()) {
+                    return createIconKey(R.drawable.tdy_ic_mic, v -> mCallback.onVoice());
+                }
+                View none = new View(getContext());
+                none.setFocusable(false);
+                return none;
             default:
                 View empty = new View(getContext());
                 empty.setFocusable(false);
                 return empty;
+        }
+    }
+
+    private boolean isVoiceAvailable() {
+        try {
+            return android.speech.SpeechRecognizer.isRecognitionAvailable(getContext());
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

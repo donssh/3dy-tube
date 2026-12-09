@@ -36,7 +36,9 @@ The other SmartTube themes are still available in the settings.
 
 ## Installation
 
-The app is built from source for now (`ststable` flavor, package `app.tdytube`, so it installs alongside SmartTube).
+Download the APK from the [latest release](https://github.com/donssh/3dy-tube/releases/latest) (`armeabi-v7a` for Fire TV Stick 4K / 4K Max and most TV devices) and sideload it (e.g. with the Downloader app or `adb install`). Package `app.tdytube`, so it installs alongside SmartTube.
+
+### Build from source
 
 ```bash
 git clone --recurse-submodules -b 3dy-tube https://github.com/donssh/3dy-tube.git

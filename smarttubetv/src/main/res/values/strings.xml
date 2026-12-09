@@ -122,4 +122,5 @@
     <string name="tdy_key_space">SPACE</string>
     <string name="tdy_key_clear">CLEAR</string>
     <string name="tdy_key_search">SEARCH</string>
+    <string name="tdy_views_template">%s views</string>
 </resources>

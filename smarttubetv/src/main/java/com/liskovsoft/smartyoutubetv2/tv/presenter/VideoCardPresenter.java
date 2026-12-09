@@ -51,6 +51,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private boolean mIsTdyStyle;
     private int mTdyTitleColor;
     private int mTdyMetaColor;
+    private String mViewsTemplate;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -69,6 +70,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         mIsTdyStyle = Helpers.getThemeAttr(context, R.attr.cardFocusOutline) != 0;
         mTdyTitleColor = ContextCompat.getColor(context, R.color.tdy_text_primary);
         mTdyMetaColor = ContextCompat.getColor(context, R.color.tdy_text_secondary);
+        mViewsTemplate = context.getString(R.string.tdy_views_template);
 
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
@@ -109,11 +111,35 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     /** 3DY-Tube: "Channel • views • date" -> "Channel\nviews • date" (split at the first delimiter). */
-    private static CharSequence splitChannelLine(CharSequence secondTitle) {
+    private CharSequence splitChannelLine(CharSequence secondTitle) {
         if (secondTitle == null) {
             return null;
         }
         String text = secondTitle.toString();
+        // Newer format (some accounts): "Channel  \u00a0  1,1\u00a0k  \u00a0  il y a 20\u00a0min" (no "•", no "views")
+        if (!text.contains(Video.TERTIARY_TEXT_DELIM) && text.contains("\u00a0")) {
+            String[] parts = text.split(" +\u00a0 +");
+            if (parts.length >= 2) {
+                StringBuilder rest = new StringBuilder();
+                for (int i = 1; i < parts.length; i++) {
+                    String part = parts[i].trim();
+                    if (part.isEmpty()) {
+                        continue;
+                    }
+                    if (part.matches("[\\d.,\\s\u00a0]+(k|K|M|Md|B|Mrd)?")) {
+                        part = mViewsTemplate != null ? String.format(mViewsTemplate, part) : part; // "1,1 k" -> "1,1 k vues"
+                    }
+                    if (rest.length() > 0) {
+                        rest.append(" ").append(Video.TERTIARY_TEXT_DELIM).append(" ");
+                    }
+                    rest.append(part);
+                }
+                String channel = parts[0].trim();
+                if (!channel.isEmpty() && rest.length() > 0) {
+                    return channel + "\n" + rest;
+                }
+            }
+        }
         int idx = text.indexOf(Video.TERTIARY_TEXT_DELIM);
         if (idx <= 0 || idx >= text.length() - 1) {
             return secondTitle;

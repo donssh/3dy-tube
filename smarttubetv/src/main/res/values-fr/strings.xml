@@ -4,4 +4,5 @@
     <string name="tdy_key_space">ESPACE</string>
     <string name="tdy_key_clear">EFFACER</string>
     <string name="tdy_key_search">RECHERCHER</string>
+    <string name="tdy_views_template">%s vues</string>
 </resources>

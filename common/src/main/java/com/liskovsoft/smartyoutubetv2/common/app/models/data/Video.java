@@ -346,6 +346,8 @@ public final class Video {
 
         if (secondTitle != null) {
             secondTitle = secondTitle.replace(TERTIARY_TEXT_DELIM + " LIVE", ""); // remove special marks
+            // 3DY-Tube: newer format (some accounts) separates parts with "  \u00a0  " instead of "•"
+            secondTitle = secondTitle.replaceAll(" +\u00a0 +", " " + TERTIARY_TEXT_DELIM + " ");
             String[] split = secondTitle.split(TERTIARY_TEXT_DELIM);
 
             if (split.length <= 1) {

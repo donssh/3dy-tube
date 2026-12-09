@@ -34,6 +34,10 @@ public class SettingsCardPresenter extends Presenter {
                 ContextCompat.getColor(context, R.color.card_selected_background_white);
         mSelectedTextColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedTextColor) != 0 ? Helpers.getThemeAttr(context, R.attr.cardSelectedTextColor) : R.color.card_selected_text_grey) /* 3DY-Tube: themable */;
+        if (Helpers.getThemeAttr(context, R.attr.cardFocusOutline) != 0) {
+            // 3DY-Tube: settings cards get a white background on focus: dark text (cardSelectedTextColor is white for video cards)
+            mSelectedTextColor = ContextCompat.getColor(context, R.color.tdy_text_on_focus);
+        }
 
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);

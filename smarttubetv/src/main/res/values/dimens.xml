@@ -200,6 +200,7 @@
     <dimen name="tdy_channel_subscribe_margin_start">32dp</dimen>
     <dimen name="tdy_channel_search_width">560dp</dimen>
     <dimen name="tdy_channel_search_icon_size">24dp</dimen>
+    <dimen name="tdy_splash_logo_size">120dp</dimen>
     <dimen name="tdy_channel_rows_offset">224dp</dimen>  <!-- first row position under the channel header -->
     <dimen name="tdy_channel_header_padding_top">24dp</dimen>
     <dimen name="tdy_channel_avatar_size">72dp</dimen>

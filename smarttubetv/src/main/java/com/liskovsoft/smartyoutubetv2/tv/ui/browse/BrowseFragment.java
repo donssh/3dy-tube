@@ -314,14 +314,26 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void updateSection(VideoGroup group) {
         restoreMainFragment();
+        removeTdySplash();
 
         mSectionFragmentFactory.updateCurrentFragment(group);
 
         fixInvisibleSearchOrb();
     }
 
+    private boolean mTdySplashRemoved;
+
+    /** 3DY-Tube: the window background shows the logo at startup (tdy_splash): plain background once content arrives. */
+    private void removeTdySplash() {
+        if (!mTdySplashRemoved && getActivity() != null) {
+            mTdySplashRemoved = true;
+            getActivity().getWindow().setBackgroundDrawableResource(com.liskovsoft.smartyoutubetv2.tv.R.color.tdy_background);
+        }
+    }
+
     @Override
     public void updateSection(SettingsGroup group) {
+        removeTdySplash();
         restoreMainFragment();
 
         mSectionFragmentFactory.updateCurrentFragment(group);
